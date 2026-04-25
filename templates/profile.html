@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - {{ user.username }}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="main-header">
+        <div class="logo">
+            <img src="{% static 'images/default_book.jpg' %}" alt="Book Logo">
+            <h1>Campus Secondhand Books</h1>
+        </div>
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'profile' %}" class="active">Profile</a>
+            <a href="{% url 'sell_book' %}">Sell/Donate</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </nav>
+    </header>
+
+    <main class="container profile-container">
+        <!-- 个人信息 -->
+        <section class="profile-info">
+            <h2>Your Profile</h2>
+            <div class="profile-details">
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Email:</strong> {{ user.email|default:"Not provided" }}</p>
+                <p><strong>School:</strong> {{ profile.school|default:"Not provided" }}</p>
+                <p><strong>Faculty:</strong> {{ profile.faculty|default:"Not provided" }}</p>
+                <p><strong>Major:</strong> {{ profile.major|default:"Not provided" }}</p>
+                <p><strong>Grade:</strong> {{ profile.grade|default:"Not provided" }}</p>
+                <p><strong>Phone:</strong> {{ profile.phone|default:"Not provided" }}</p>
+            </div>
+        </section>
+
+        <!-- 我的书籍 -->
+        <section class="my-books">
+            <h2>Your Books</h2>
+            <a href="{% url 'sell_book' %}" class="btn add-book-btn">Add New Book</a>
+            
+            {% if user_books %}
+                <div class="book-grid">
+                    {% for book in user_books %}
+                        <div class="book-card">
+                            {% if book.image %}
+                                <img src="{{ book.image.url }}" alt="{{ book.title }}">
+                            {% else %}
+                                <img src="{% static 'images/default_book.jpg' %}" alt="{{ book.title }}">
+                            {% endif %}
+                            <h3>{{ book.title }}</h3>
+                            <p class="author">By {{ book.author }}</p>
+                            {% if book.book_type == 'sell' %}
+                                <p class="price">${{ book.price }}</p>
+                            {% else %}
+                                <p class="price">Donation</p>
+                            {% endif %}
+                            <p class="status">Status: {{ book.status|capfirst }}</p>
+                            <a href="{% url 'book_detail' book.id %}" class="btn card-btn">View/Edit</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="no-books">You haven't added any books yet.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Campus Secondhand Books. All rights reserved.</p>
+    </footer>
+</body>
+</html>

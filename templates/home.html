@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Secondhand Book Platform</title>
+    <!-- 保留CSS路径（本身正确，对应assets/css/style.css） -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="main-header">
+        <div class="logo">
+            <!-- 1. 修复Logo路径：匹配你的assets/img/logo.png -->
+            <img src="{% static 'img/logo.png' %}" alt="Book Logo" style="width: 80px; height: 80px; object-fit: cover;">
+            <h1>Campus Secondhand Books</h1>
+        </div>
+        <nav>
+            <a href="{% url 'home' %}" class="active">Home</a>
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'sell_book' %}">Sell/Donate</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- 筛选栏：保留原有逻辑，无需改 -->
+        <section class="filters">
+            <form method="GET" action="{% url 'home' %}">
+                <div class="filter-group">
+                    <label for="category">Category:</label>
+                    <select name="category" id="category">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"i" %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="school">School:</label>
+                    <input type="text" name="school" id="school" value="{{ selected_school }}" placeholder="Enter school">
+                </div>
+
+                <div class="filter-group price-filter">
+                    <label>Price Range:</label>
+                    <input type="number" name="min_price" id="min_price" value="{{ min_price }}" placeholder="Min" step="0.01">
+                    <span>-</span>
+                    <input type="number" name="max_price" id="max_price" value="{{ max_price }}" placeholder="Max" step="0.01">
+                </div>
+
+                <button type="submit" class="btn filter-btn">Filter</button>
+                <a href="{% url 'home' %}" class="btn reset-btn">Reset</a>
+            </form>
+        </section>
+
+        <!-- 书籍列表：核心修复默认封面图路径 -->
+        <section class="book-list">
+            <h2>Available Books</h2>
+            {% if books %}
+                <div class="book-grid">
+                    {% for book in books %}
+                        <div class="book-card">
+                            {% if book.image %}
+                                <!-- 2. 动态书籍图片：保留后端返回的url（数据库里的图片路径） -->
+                                <img src="{{ book.image.url }}" alt="{{ book.title }}" style="width: 120px; height: 160px; object-fit: cover;">
+                            {% else %}
+                                <!-- 3. 修复默认封面图：用你assets/img/covers下的实际图片（选一张作为默认） -->
+                                <img src="{% static 'img/covers/CosmicWonders.png' %}" alt="{{ book.title }}" style="width: 120px; height: 160px; object-fit: cover;">
+                            {% endif %}
+                            <h3>{{ book.title }}</h3>
+                            <p class="author">By {{ book.author }}</p>
+                            {% if book.book_type == 'sell' %}
+                                <p class="price">${{ book.price }}</p>
+                            {% else %}
+                                <p class="price">Free (Donation)</p>
+                            {% endif %}
+                            <p class="condition">{{ book.condition }}</p>
+                            <p class="school">{{ book.school }}</p>
+                            <a href="{% url 'book_detail' book.id %}" class="btn card-btn">View Details</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="no-books">No books found matching your criteria.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Campus Secondhand Books. All rights reserved.</p>
+    </footer>
+</body>
+</html>
